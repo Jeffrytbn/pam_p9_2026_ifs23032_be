@@ -1,0 +1,196 @@
+### ════════════════════════════════════════════════════
+### AI Smart Learning Quiz Generator — HTTP Test
+### Nama  : Jeffry Tambunan  |  NIM: ifs23032
+### ════════════════════════════════════════════════════
+
+## Global Variables
+@baseurl = http://127.0.0.1:5000
+@token   = PASTE_TOKEN_DI_SINI_SETELAH_LOGIN
+
+
+### ── 0. Health Check ─────────────────────────────────
+# @name HealthCheck
+GET {{baseurl}}/
+
+
+### ── 1. Login ────────────────────────────────────────
+# @name Login
+POST {{baseurl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+## Response sukses:
+# {
+#   "message": "Login success",
+#   "token": "<jwt_token>",
+#   "user": { "id": 1, "username": "admin" }
+# }
+
+
+### ── 2. Login Gagal ──────────────────────────────────
+# @name LoginGagal
+POST {{baseurl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "salah123"
+}
+
+## Response:
+# { "message": "Invalid credentials" }
+
+
+### ── 3. Generate Quiz — easy ─────────────────────────
+# @name GenerateEasy
+POST {{baseurl}}/quizzes/generate
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "topic": "Object Oriented Programming",
+  "difficulty": "easy",
+  "total": 5
+}
+
+
+### ── 4. Generate Quiz — medium ──────────────────────
+# @name GenerateMedium
+POST {{baseurl}}/quizzes/generate
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "topic": "Data Structures and Algorithms",
+  "difficulty": "medium",
+  "total": 5
+}
+
+
+### ── 5. Generate Quiz — hard ────────────────────────
+# @name GenerateHard
+POST {{baseurl}}/quizzes/generate
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "topic": "Machine Learning",
+  "difficulty": "hard",
+  "total": 3
+}
+
+
+### ── 6. Generate — total melebihi batas (error) ─────
+# @name GenerateTotalError
+POST {{baseurl}}/quizzes/generate
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "topic": "Python",
+  "difficulty": "easy",
+  "total": 15
+}
+
+## Response:
+# { "message": "Total questions max is 10" }
+
+
+### ── 7. Generate tanpa token (error) ───────────────
+# @name GenerateTanpaToken
+POST {{baseurl}}/quizzes/generate
+Content-Type: application/json
+
+{
+  "topic": "Python",
+  "difficulty": "easy",
+  "total": 3
+}
+
+## Response:
+# { "message": "Token invalid or expired", ... }
+
+
+### ── 8. Get Quiz History — page 1 ──────────────────
+# @name GetQuizHistory
+GET {{baseurl}}/quizzes?page=1&per_page=10
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+## Response:
+# {
+#   "data": [...],
+#   "page": 1,
+#   "per_page": 10,
+#   "total": 5,
+#   "total_pages": 1
+# }
+
+
+### ── 9. Get Quiz History — page 2 ──────────────────
+# @name GetQuizHistoryPage2
+GET {{baseurl}}/quizzes?page=2&per_page=3
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+
+### ── 10. Get Quiz Detail ────────────────────────────
+# @name GetQuizDetail
+GET {{baseurl}}/quizzes/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+## Response:
+# {
+#   "id": 1, "topic": "...", "difficulty": "...",
+#   "total_questions": 5, "created_at": "...",
+#   "questions": [
+#     {
+#       "id": 1, "question_text": "...",
+#       "option_a": "...", "option_b": "...",
+#       "option_c": "...", "option_d": "...",
+#       "correct_answer": "B", "explanation": "..."
+#     }
+#   ]
+# }
+
+
+### ── 11. Quiz Not Found ──────────────────────────────
+# @name QuizNotFound
+GET {{baseurl}}/quizzes/9999
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+## Response:
+# { "message": "Quiz with id 9999 not found" }
+
+
+### ── 12. Submit Jawaban ──────────────────────────────
+# @name SubmitJawaban
+POST {{baseurl}}/quizzes/1/submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "answers": [
+    { "question_id": 1, "answer": "A" },
+    { "question_id": 2, "answer": "B" },
+    { "question_id": 3, "answer": "C" },
+    { "question_id": 4, "answer": "D" },
+    { "question_id": 5, "answer": "A" }
+  ]
+}
+
+## Response:
+# {
+#   "quiz_id": 1,
+#   "score": 80,
+#   "total_questions": 5,
+#   "correct": 4,
+#   "wrong": 1,
+#   "results": [...]
+# }
